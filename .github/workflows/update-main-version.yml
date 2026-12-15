@@ -31,6 +31,13 @@ jobs:
         git config user.name "github-actions[bot]"
         git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
     - name: Tag new target
-      run: git tag -f ${{ github.event.inputs.major_version }} ${{ github.event.inputs.target }}
+      # The workflow inputs are passed through environment variables instead of being
+      # interpolated directly into the script. This prevents a crafted input value
+      # (e.g. `target`) from being parsed as shell code (template injection).
+      env:
+        MAJOR_VERSION: ${{ github.event.inputs.major_version }}
+        TARGET: ${{ github.event.inputs.target }}
+      # The shell expands $MAJOR_VERSION and $TARGET as data at runtime.
+      run: git tag -f $MAJOR_VERSION $TARGET
     - name: Push new tag
       run: git push origin ${{ github.event.inputs.major_version }} --force
